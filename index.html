@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kodused mängud</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd95a,#1c1a3a);--card:light-dark(#fffaf0,#2b2856);--ink:light-dark(#1f1a3d,#f6f1ff);--soft:light-dark(#6b6488,#b9b2dc);--line:light-dark(#f0c63a,#3d3a72)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,16px)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 6px}
+p{margin:0 0 24px;color:var(--soft)}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+a.game{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:24px;padding:18px;color:inherit;text-decoration:none;box-shadow:0 6px 0 var(--line)}
+a.game:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+a.game svg{width:72px;height:72px;flex:none}
+a.game b{display:block;font-size:24px;line-height:1.1}
+a.game span{color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+ <h1>Kodused mängud</h1>
+ <p>Mängud, mida saab koos või üksi mängida.</p>
+ <div class="list">
+  <a class="game" href="korrutusduell/">
+   <svg viewBox="0 0 100 100" aria-hidden="true" style="color:#ff6b4a"><path d="M16 44 21 6 46 26ZM84 44 79 6 54 26Z" fill="currentColor"/><circle cx="50" cy="56" r="38" fill="currentColor"/><ellipse cx="50" cy="72" rx="24" ry="17" fill="#fff" opacity=".9"/><circle cx="36" cy="52" r="7" fill="#1f1a3d"/><circle cx="64" cy="52" r="7" fill="#1f1a3d"/><ellipse cx="50" cy="66" rx="6" ry="4" fill="#1f1a3d"/></svg>
+   <div><b>Korrutusduell</b><span>Korrutamine ja jagamine 10 piires, kahele mängijale.</span></div>
+  </a>
+ </div>
+</main>
+</body>
+</html>

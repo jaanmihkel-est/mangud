@@ -1,0 +1,9 @@
+# Android build output and machine-specific files
+build/
+.gradle/
+.idea/
+local.properties
+*.iml
+*.apk
+# Copied from korrutusduell/index.html at build time
+korrutusduell/android/app/src/main/assets/
