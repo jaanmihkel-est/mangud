@@ -254,9 +254,10 @@ function renderSetup(){
  renderInv();netStatus()}
 function renderInv(){
  const o=1-loc.me,t=topic(loc.me);
- $('#inv').innerHTML=!loc.paired?'<p class="note">Kutsete jaoks ühendage telefonid üks kord koodiga. Pärast seda saab kumbki teist mängima kutsuda.</p>'
- :`<div class="row" style="margin-top:0"><button class="big-btn" id="ninv" style="--pc:var(--p${o+1})" ${online()?'disabled':''}>Kutsu ${esc(nm(o))} mängima</button></div>
-  <p class="note">Kutse jõuab teise telefoni rakenduse ntfy kaudu. Et kutsed jõuaksid <b>sellesse</b> telefoni, paigalda Play poest rakendus ntfy ja <a href="ntfy://ntfy.sh/${t}">telli siit kutsed</a> (või lisa ntfy-s teema <b>${t}</b>).</p>`;
+ $('#inv').innerHTML=!loc.paired?'<p><b>Kutsed:</b> ühendage telefonid enne üks kord koodiga (üks vajutab „Loo mäng“, teine sisestab koodi ja vajutab „Liitu“). Pärast seda tulevad siia nupud „Kutsu mängima“ ja „Telli kutsed“.</p>'
+ :`<div class="row" style="margin-top:0"><button class="big-btn" id="ninv" style="--pc:var(--p${o+1})" ${online()?'disabled':''}>Kutsu ${esc(nm(o))} mängima</button>
+  <a class="big-btn" href="ntfy://ntfy.sh/${t}" style="--pc:var(--ok);text-decoration:none;display:inline-flex;align-items:center;border-radius:16px;min-height:44px">Telli kutsed (ntfy)</a></div>
+  <p class="note">„Telli kutsed“ avab rakenduse ntfy, et kutsed jõuaksid <b>sellesse</b> telefoni (${esc(nm(loc.me))}). Kui see ei avane, lisa ntfy-s nupuga + teema <b style="user-select:all">${t}</b>.</p>`;
  const b=$('#ninv');if(b)b.onclick=invite}
 $('#setup').addEventListener('input',e=>{const m=e.target.id.match(/^nm(\d)$/);if(m){cfg.players[m[1]].name=e.target.value.trim()||(+m[1]+1)+'. mängija';$('#solo'+m[1]).textContent=cfg.players[m[1]].name;const c=$(`#nme [data-me="${m[1]}"]`);if(c)c.textContent=cfg.players[m[1]].name;save()}});
 $('#setup').addEventListener('change',async e=>{const i=e.target.dataset.av;if(i===undefined||!e.target.files[0])return;
