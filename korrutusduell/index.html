@@ -8,17 +8,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful, warm, a board game for a parent and a 9-year-old
-   IDEA: a race board — two critter tokens run toward a finish flag
+   IDEA: a race board — two player tokens (photo or critter) run toward a finish flag
    PICTURE: the live board itself; answer pads for each player
    COLOUR and TYPE: sunny yellow ground, coral player 1, blue player 2; Baloo 2
-   LAYOUT: setup cards → split duel screen / one big turn screen with numpad */
+   LAYOUT: setup cards → split duel screen / one big turn screen with numpad
+   Photos and names stay on the phone (localStorage); none are in this public file. */
 :root{color-scheme:light dark;--bg:light-dark(#ffd95a,#1c1a3a);--card:light-dark(#fffaf0,#2b2856);--ink:light-dark(#1f1a3d,#f6f1ff);--soft:light-dark(#6b6488,#b9b2dc);--line:light-dark(#f0c63a,#3d3a72);--p1:#ff6b4a;--p2:#3b82f6;--ok:#16a679;--bad:#e23d4b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:16px;min-height:44px;touch-action:manipulation}
-button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);flex-wrap:wrap}
 header h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:800}
 header .sp{flex:1}
@@ -27,12 +28,17 @@ main{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px}
 .scr{display:none}.scr.on{display:block}
 .card{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 6px 0 var(--line)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
-.ph{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.ph svg{width:56px;height:56px;flex:none}
-.ph input{flex:1;font-size:22px;font-weight:700;border:2px solid var(--line);border-radius:12px;padding:4px 12px;background:transparent}
+.av{display:inline-block;flex:none;border-radius:50%;color:var(--c);vertical-align:middle;width:56px;height:56px}
+.av svg{width:100%;height:100%;display:block}
+.av img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;border:4px solid var(--c);background:var(--c)}
+.av.big{width:150px;height:150px}
+.tok .av{width:54px;height:54px}.who .av{width:52px;height:52px}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.ph input{flex:1;min-width:8ch;font-size:22px;font-weight:700;border:2px solid var(--line);border-radius:12px;padding:4px 12px;background:transparent}
+.role{font-size:14px;color:var(--pc);font-weight:700;margin-bottom:6px}
 .lbl{font-size:15px;color:var(--soft);margin:12px 0 4px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:transparent;border:2px solid var(--line);min-width:46px;font-weight:700;padding:0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{background:transparent;border:2px solid var(--line);min-width:46px;font-weight:700;padding:0 10px;border-radius:16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--pc);border-color:var(--pc);color:#fff}
 .p1{--pc:var(--p1)}.p2{--pc:var(--p2)}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:20px}
@@ -42,12 +48,11 @@ main{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px}
 .opts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;align-items:center}
 .opts .chips{gap:4px}
 .track{background:var(--card);border-radius:24px;padding:12px 16px;box-shadow:0 6px 0 var(--line);margin-bottom:16px}
-.lane{position:relative;height:78px;border-bottom:3px dashed var(--line);margin-right:44px}
+.lane{position:relative;height:82px;border-bottom:3px dashed var(--line);margin-right:44px}
 .lane:last-child{border:0}
-.tok{position:absolute;top:24px;width:50px;height:50px;transform:translateX(-50%);transition:left .4s cubic-bezier(.3,1.6,.5,1)}
-.tok svg{width:100%;height:100%;display:block}
+.tok{position:absolute;top:24px;transform:translateX(-50%);transition:left .4s cubic-bezier(.3,1.6,.5,1)}
 .lane .nm{position:absolute;left:0;top:0;font-size:15px;color:var(--soft);line-height:22px}
-.flag{position:absolute;right:-40px;top:30px;width:34px;height:40px}
+.flag{position:absolute;right:-40px;top:32px;width:34px;height:40px}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .pan{border-top:10px solid var(--pc);text-align:center;position:relative;overflow:hidden}
 .pan h3{margin:0;font-size:20px;color:var(--pc)}
@@ -63,7 +68,6 @@ main{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px}
 body.face .pan.p1{transform:rotate(180deg)}
 .turnbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
 .who{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800}
-.who svg{width:48px;height:48px}
 .watch{font-size:16px;color:var(--soft);font-weight:500}
 .tp{max-width:560px;margin:0 auto;border-top:10px solid var(--pc);text-align:center;position:relative;overflow:hidden}
 .dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
@@ -74,27 +78,32 @@ body.face .pan.p1{transform:rotate(180deg)}
 .pad button{background:var(--bg);font-size:30px;font-weight:800;min-height:64px;box-shadow:0 4px 0 var(--line)}
 .pad .go{background:var(--pc);color:#fff}
 .center{text-align:center;max-width:620px;margin:20px auto}
-.center svg.big{width:140px;height:140px}
 .center h2{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:8px 0;text-wrap:balance}
+.party h2{font-size:clamp(40px,9vw,72px);color:var(--p2)}
+.party .av.big{width:190px;height:190px;animation:bounce .7s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:translateY(-14px) rotate(4deg)}}
 .big-btn{background:var(--pc,var(--ink));color:#fff;font-size:24px;font-weight:800;padding:10px 32px;margin:8px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 .res{text-align:left;border-top:10px solid var(--pc)}
 .res .num{font-size:44px;font-weight:800;line-height:1}
 .miss{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .miss span{background:var(--bg);border-radius:10px;padding:0 10px;font-weight:700;white-space:nowrap}
 .note{font-size:14px;color:var(--soft)}
-.net{margin-top:20px;border-top:10px solid var(--p2)}
+.net{border-top:10px solid var(--p2)}
 .net h2{margin:0;font-size:26px;line-height:1.1}
-.net .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.net .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .net input{width:6ch;font-size:28px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:12px;background:transparent;padding:2px 6px}
 .net .big-btn{margin:0}
+.inv{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
+.inv a{color:inherit;font-weight:700}
 .code{font-size:44px;font-weight:800;letter-spacing:.12em;color:var(--p1)}
 #nstat{margin-top:10px;font-size:18px;font-weight:600;min-height:1.5em}
-body.guest #cards,body.guest .modes,body.guest .opts,body.guest #kbnote{display:none}
+body.child #cards,body.child .opts,body.child #kbnote{display:none}
 .tp.watching .pad{opacity:.35;pointer-events:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .shake{animation:shake .25s 2}
 body.face .pan.p1.shake{animation:none}
-@media(prefers-reduced-motion:reduce){.tok{transition:none}.shake{animation:none}}
+@media(prefers-reduced-motion:reduce){.tok{transition:none}.shake,.party .av.big{animation:none}}
 @media(max-width:700px){.duel{grid-template-columns:1fr}.ans button{min-height:62px}}
 </style>
 </head>
@@ -112,14 +121,16 @@ body.face .pan.p1.shake{animation:none}
  <section class="scr on" id="setup">
   <div class="card net" id="net" hidden>
    <h2>Kaks telefoni</h2>
-   <p class="note">Mõlemad telefonid peavad olema internetis. Üks vajutab „Loo mäng“, teine sisestab saadud koodi. Mõlema mängija seaded valitakse mängu loonud telefonis.</p>
+   <div class="lbl">See telefon on</div>
+   <div class="chips" id="nme"></div>
    <div class="row"><button class="big-btn" id="nhost" style="--pc:var(--p1)">Loo mäng</button><span>või kood</span><input id="ncode" inputmode="numeric" maxlength="4" aria-label="Mängu kood"><button class="big-btn" id="njoin" style="--pc:var(--p2)">Liitu</button></div>
    <div id="nstat" aria-live="polite"></div>
+   <div class="inv" id="inv"></div>
   </div>
   <div class="grid2" id="cards" style="margin-top:20px"></div>
   <p class="note" id="modenote"></p>
   <div class="modes">
-   <button class="mode" data-m="duel"><b>Võistlus korraga</b><span>Ekraan jaguneb pooleks, mõlemad vastavad samal ajal. Kes jõuab esimesena lipuni?</span></button>
+   <button class="mode" data-m="duel"><b>Võistlus korraga</b><span>Kumbki vastab samal ajal. Kes jõuab esimesena lipuni?</span></button>
    <button class="mode" data-m="turn"><b>Kordamööda</b><span>Üks lahendab, teine vaatab. Siis vahetus. Rohkem õigeid vastuseid võidab.</span></button>
    <button class="mode" data-m="solo0"><b>Harjuta üksi</b><span id="solo0">1. mängija</span></button>
    <button class="mode" data-m="solo1"><b>Harjuta üksi</b><span id="solo1">2. mängija</span></button>
@@ -128,9 +139,9 @@ body.face .pan.p1.shake{animation:none}
    <div><div class="lbl">Küsimusi ühe käigu kohta</div><div class="chips" id="oq"></div></div>
    <div><div class="lbl">Käike mängija kohta</div><div class="chips" id="or"></div></div>
    <div><div class="lbl">Võistluses vale vastuse paus</div><div class="chips" id="op"></div></div>
-   <div><div class="lbl">Tahvel laual vastamisi</div><div class="chips" id="of"></div></div>
+   <div><div class="lbl">Ühes seadmes vastamisi</div><div class="chips" id="of"></div></div>
   </div>
-  <p class="note" id="kbnote">Klaviatuuril: võistluses vastab 1. mängija klahvidega Q W A S ja 2. mängija klahvidega O P K L. Kordamööda mängus trüki vastus numbritega ja vajuta Enter. Seaded jäävad meelde selles brauseris.</p>
+  <p class="note" id="kbnote">Klaviatuuril: võistluses vastab 1. mängija klahvidega Q W A S ja 2. mängija klahvidega O P K L. Kordamööda mängus trüki vastus numbritega ja vajuta Enter. Nimed, pildid ja seaded jäävad ainult sellesse seadmesse.</p>
  </section>
 
  <section class="scr" id="duel">
@@ -159,16 +170,44 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const T10=[1,2,3,4,5,6,7,8,9,10];
-const DEF={players:[{name:'Täiskasvanu',tables:[...T10],ops:['x','d'],goal:15},{name:'Laps',tables:[2,3,4,5,10],ops:['x','d'],goal:10}],q:10,rounds:2,pause:1.5,face:false,sound:true};
-let cfg;
-try{cfg=JSON.parse(localStorage.getItem('kd-cfg'))}catch(e){}
-if(!cfg||!cfg.players)cfg=JSON.parse(JSON.stringify(DEF));
-const save=()=>{try{localStorage.setItem('kd-cfg',JSON.stringify(cfg))}catch(e){}};
-const av=(i,cls='')=>`<svg class="${cls}" style="color:var(--p${i+1})" aria-hidden="true"><use href="#cr"/></svg>`;
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* cfg: settings shared between the two phones (the parent's phone wins).
+   loc: this phone only — who this phone belongs to, sound, invite channel. */
+const DEF={players:[{name:'Täiskasvanu',tables:[...T10],ops:['x','d'],goal:15},{name:'Laps',tables:[2,3,4,5,10],ops:['x','d'],goal:10}],q:10,rounds:2,pause:1.5,face:false};
+let cfg=ls.get('kd-cfg');if(!cfg||!cfg.players)cfg=JSON.parse(JSON.stringify(DEF));
+const loc=Object.assign({me:0,sound:cfg.sound!==false,fam:'',paired:false},ls.get('kd-loc')||{});
+if(!/^[a-z0-9]{12}$/.test(loc.fam))loc.fam=Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[rnd(32)]).join('');
+const saveLoc=()=>ls.set('kd-loc',loc);saveLoc();
+const shared=()=>({players:cfg.players,q:cfg.q,rounds:cfg.rounds,pause:cfg.pause,face:cfg.face});
+function save(){ls.set('kd-cfg',shared());if(online()&&me()===0)send({t:'cfg',cfg:shared()})}
+const nm=i=>cfg.players[i].name;
+
+/* avatars: cropped photo (data URL) kept in this phone, or the drawn critter */
+const okImg=d=>typeof d==='string'&&d.length<200000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d);
+const AV=[0,1].map(i=>{const d=ls.get('kd-av'+i);return okImg(d)?d:''});
+function setAv(i,d){AV[i]=d;try{d?localStorage.setItem('kd-av'+i,JSON.stringify(d)):localStorage.removeItem('kd-av'+i)}catch(e){}}
+const av=(i,cls='')=>`<span class="av ${cls}" style="--c:var(--p${i+1})">${AV[i]?`<img src="${AV[i]}" alt="">`:'<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#cr"/></svg>'}</span>`;
+function cropPhoto(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const s=Math.min(im.width,im.height),x=(im.width-s)/2,y=(im.height-s)*.3,c=document.createElement('canvas');
+  c.width=c.height=200;c.getContext('2d').drawImage(im,x,y,s,s,0,0,200,200);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};
+ im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
 
 /* sound */
 let ac;
-function beep(ok){if(!cfg.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=ok?'triangle':'sawtooth';o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(880,t+.08);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}catch(e){}}
+function tone(f,t0,d,type='triangle',v=.12){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+function beep(ok){if(!loc.sound)return;try{ac=ac||new AudioContext();ok?(tone(660,0,.1),tone(880,.08,.18)):tone(200,0,.25,'sawtooth')}catch(e){}}
+function fanfare(){if(!loc.sound)return;try{ac=ac||new AudioContext();[[523,0,.18],[659,.16,.18],[784,.32,.18],[1047,.48,.5],[784,.9,.16],[1047,1.05,.7]].forEach(([f,t,d])=>{tone(f,t,d,'square',.07);tone(f/2,t,d,'triangle',.08)})}catch(e){}}
+
+/* confetti for the child's win */
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const c=document.createElement('canvas');c.id='fx';document.body.appendChild(c);
+ const x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,cols=['#ff6b4a','#3b82f6','#16a679','#ffd95a','#fff','#c084fc'];
+ const P=Array.from({length:180},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,r:Math.random()*6+4,c:pick(cols),a:Math.random()*6,s:(Math.random()-.5)*.4}));
+ const t0=performance.now();
+ (function f(t){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});
+  if(t-t0<4500)requestAnimationFrame(f);else c.remove()})(t0)}
 
 /* questions */
 function makeQ(p,last){
@@ -189,7 +228,9 @@ const qtxt=q=>`${q.a} ${q.op} ${q.b}`;
 /* setup screen */
 function renderSetup(){
  $('#cards').innerHTML=cfg.players.map((p,i)=>`<div class="card p${i+1}">
-  <div class="ph">${av(i)}<input id="nm${i}" maxlength="16" aria-label="${i+1}. mängija nimi"></div>
+  <div class="role">${i+1}. mängija · ${i?'laps':'lapsevanem'}</div>
+  <div class="ph">${av(i)}<input id="nm${i}" maxlength="16" aria-label="${i+1}. mängija nimi">
+   <label class="chip">Vali pilt<input type="file" accept="image/*" data-av="${i}" hidden></label>${AV[i]?`<button class="chip" data-rmav="${i}" aria-label="Eemalda pilt">✕</button>`:''}</div>
   <div class="lbl">Korrutustabelid (vali, milliseid harjutada)</div>
   <div class="chips">${T10.map(t=>`<button class="chip" data-p="${i}" data-t="${t}" aria-pressed="${p.tables.includes(t)}">${t}</button>`).join('')}
    <button class="chip" data-p="${i}" data-t="all" aria-pressed="false">kõik</button></div>
@@ -204,16 +245,28 @@ function renderSetup(){
  opt('#or',[1,2,3],'rounds',v=>v);
  opt('#op',[0,1.5,3],'pause',v=>v?v+' s':'ei');
  opt('#of',[false,true],'face',v=>v?'jah':'ei');
- $('#snd').textContent='Heli: '+(cfg.sound?'sees':'väljas');$('#snd').setAttribute('aria-pressed',cfg.sound);
+ $('#snd').textContent='Heli: '+(loc.sound?'sees':'väljas');$('#snd').setAttribute('aria-pressed',loc.sound);
  $('#net').hidden=!APP;
- $('#modenote').textContent=online()&&N.role==='host'?`Telefonid on ühendatud: võistlus ja kordamööda mäng toimuvad kahes telefonis, sina oled ${cfg.players[0].name}.`:'';
- netStatus();
-}
-$('#setup').addEventListener('input',e=>{const m=e.target.id.match(/^nm(\d)$/);if(m){cfg.players[m[1]].name=e.target.value.trim()||(+m[1]+1)+'. mängija';$('#solo'+m[1]).textContent=cfg.players[m[1]].name;save()}});
+ const conn=online();
+ $('#nme').innerHTML=[0,1].map(i=>`<button class="chip p${i+1}" data-me="${i}" aria-pressed="${(conn?me():loc.me)===i}" ${conn?'disabled':''}>${esc(nm(i))}</button>`).join('');
+ document.body.classList.toggle('child',conn&&me()===1);
+ $('#modenote').textContent=conn?`Telefonid on ühendatud: võistlus ja kordamööda mäng toimuvad kahes telefonis. Mänguviisi võib valida kumbki.`:'';
+ renderInv();netStatus()}
+function renderInv(){
+ const o=1-loc.me,t=topic(loc.me);
+ $('#inv').innerHTML=!loc.paired?'<p class="note">Kutsete jaoks ühendage telefonid üks kord koodiga. Pärast seda saab kumbki teist mängima kutsuda.</p>'
+ :`<div class="row" style="margin-top:0"><button class="big-btn" id="ninv" style="--pc:var(--p${o+1})" ${online()?'disabled':''}>Kutsu ${esc(nm(o))} mängima</button></div>
+  <p class="note">Kutse jõuab teise telefoni rakenduse ntfy kaudu. Et kutsed jõuaksid <b>sellesse</b> telefoni, paigalda Play poest rakendus ntfy ja <a href="ntfy://ntfy.sh/${t}">telli siit kutsed</a> (või lisa ntfy-s teema <b>${t}</b>).</p>`;
+ const b=$('#ninv');if(b)b.onclick=invite}
+$('#setup').addEventListener('input',e=>{const m=e.target.id.match(/^nm(\d)$/);if(m){cfg.players[m[1]].name=e.target.value.trim()||(+m[1]+1)+'. mängija';$('#solo'+m[1]).textContent=cfg.players[m[1]].name;const c=$(`#nme [data-me="${m[1]}"]`);if(c)c.textContent=cfg.players[m[1]].name;save()}});
+$('#setup').addEventListener('change',async e=>{const i=e.target.dataset.av;if(i===undefined||!e.target.files[0])return;
+ try{const d=await cropPhoto(e.target.files[0]);setAv(+i,d);send({t:'av',i:+i,d})}catch(er){nstat('Seda pilti ei saanud avada.')}renderSetup()});
 $('#setup').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
  if(d.m){start(d.m);return}
+ if(d.me!==undefined){loc.me=+d.me;saveLoc();renderSetup();return}
+ if(d.rmav!==undefined){setAv(+d.rmav,'');send({t:'av',i:+d.rmav,d:''});renderSetup();return}
  if(d.k){cfg[d.k]=d.v==='true'?true:d.v==='false'?false:+d.v}
  else if(d.p!==undefined){const p=cfg.players[d.p];
   if(d.t==='all')p.tables=p.tables.length===10?[]:[...T10];
@@ -222,28 +275,29 @@ $('#setup').addEventListener('click',e=>{
   else if(d.g)p.goal=+d.g}
  else return;
  save();renderSetup()});
-$('#snd').onclick=()=>{cfg.sound=!cfg.sound;save();renderSetup()};
-function goHome(){clearInterval(G&&G.tick);if(G&&G.net)send({t:'quit'});G=null;show('setup')}
+$('#snd').onclick=()=>{loc.sound=!loc.sound;saveLoc();renderSetup()};
+function goHome(){clearInterval(G&&G.tick);if(G&&G.net)send({t:'quit'});G=null;show('setup');renderSetup()}
 $('#home').onclick=goHome;
 window.kdBack=()=>{if($('#setup').classList.contains('on'))return 'exit';goHome();return 'ok'};
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('#home').hidden=id==='setup';document.body.classList.toggle('face',id==='duel'&&cfg.face&&!(G&&G.net));window.scrollTo(0,0)}
 
 /* two phones (PeerJS, only in the Android app) */
 const APP=/KorrutusduellApp/.test(navigator.userAgent)||location.hash==='#net';
-let N={peer:null,conn:null,role:null};
+let N={peer:null,conn:null,role:null,slot:0};
 const online=()=>!!(N.conn&&N.conn.open);
-const me=()=>N.role==='guest'?1:0;
+const me=()=>N.slot;
 const send=m=>{if(online())N.conn.send(m)};
 const nstat=h=>{$('#nstat').innerHTML=h};
+const topic=i=>`korrutusduell-${loc.fam}-${i}`;
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-function netReset(){const p=N.peer;N={peer:null,conn:null,role:null};document.body.classList.remove('guest');if(p)try{p.destroy()}catch(e){}renderSetup()}
-async function netHost(){
+function netReset(){const p=N.peer;N={peer:null,conn:null,role:null,slot:loc.me};if(p)try{p.destroy()}catch(e){}renderSetup()}
+async function netHost(onCode){
  netReset();nstat('Ühendan…');
  try{await loadPeer()}catch(e){nstat('Ühendus ei õnnestunud. Kas internet on olemas?');return}
- const code=String(1000+rnd(9000));N.role='host';const peer=N.peer=new Peer('korrutusduell-'+code);
- peer.on('open',()=>nstat(`Kood: <span class="code">${code}</span><br>Sisesta see kood teises telefonis ja vajuta „Liitu“.`));
+ const code=String(1000+rnd(9000));N.role='host';N.slot=loc.me;const peer=N.peer=new Peer('korrutusduell-'+code);
+ peer.on('open',()=>{nstat(`Kood: <span class="code">${code}</span><br>Sisesta see kood teises telefonis ja vajuta „Liitu“.`);if(onCode)onCode(code)});
  peer.on('connection',c=>{if(online()){c.close();return}bind(c)});
- peer.on('error',e=>{if(N.peer!==peer)return;if(e.type==='unavailable-id')netHost();else nstat('Viga ühendamisel ('+esc(e.type)+'). Proovi uuesti.')})}
+ peer.on('error',e=>{if(N.peer!==peer)return;if(e.type==='unavailable-id')netHost(onCode);else nstat('Viga ühendamisel ('+esc(e.type)+'). Proovi uuesti.')})}
 async function netJoin(){
  const code=$('#ncode').value.trim();if(!/^\d{4}$/.test(code)){nstat('Sisesta 4-kohaline kood.');return}
  netReset();nstat('Ühendan…');
@@ -251,31 +305,49 @@ async function netJoin(){
  N.role='guest';const peer=N.peer=new Peer();
  peer.on('open',()=>bind(peer.connect('korrutusduell-'+code,{reliable:true})));
  peer.on('error',e=>{if(N.peer!==peer)return;nstat(e.type==='peer-unavailable'?'Selle koodiga mängu ei leitud. Kontrolli koodi.':'Viga ühendamisel ('+esc(e.type)+'). Proovi uuesti.')})}
-function bind(c){N.conn=c;c.on('open',()=>{if(N.role==='host')send({t:'hello',cfg});renderSetup()});c.on('data',onMsg);c.on('close',()=>{if(N.conn!==c)return;N.conn=null;document.body.classList.remove('guest');if(G&&G.net){clearInterval(G.tick);G=null;show('setup')}renderSetup();nstat('Ühendus katkes. Loo uus mäng või liitu uuesti.')})}
-function netStatus(){
- if(!online())return;
- if(N.role==='host')nstat(`Ühendatud! ${esc(cfg.players[1].name)} mängib teises telefonis. Vali allpool mänguviis.`);
- else nstat(`Ühendatud! Sina oled <b>${esc(cfg.players[1].name)}</b>. Ootame, kuni ${esc(cfg.players[0].name)} mängu alustab.`)}
+const hello=()=>({t:'hello',me:N.slot,cfg:shared(),fam:loc.fam,av:AV});
+function bind(c){N.conn=c;
+ c.on('open',()=>{if(N.role==='host')send(hello())});
+ c.on('data',onMsg);
+ c.on('close',()=>{if(N.conn!==c)return;N.conn=null;if(G&&G.net){clearInterval(G.tick);G=null;show('setup')}renderSetup();nstat('Ühendus katkes. Loo uus mäng või liitu uuesti.')})}
+function netStatus(){if(online())nstat(`Ühendatud! Sina oled <b>${esc(nm(me()))}</b>, teises telefonis on ${esc(nm(1-me()))}.`)}
+function onHello(m){
+ if(N.role==='guest'){N.slot=1-m.me;send(hello())}
+ if(m.me===0){cfg=Object.assign(cfg,m.cfg);ls.set('kd-cfg',shared());if(/^[a-z0-9]{12}$/.test(m.fam))loc.fam=m.fam}
+ if(Array.isArray(m.av))m.av.forEach((d,i)=>{if(okImg(d)&&(i===m.me||!AV[i]))setAv(i,d)});
+ loc.paired=true;saveLoc();renderSetup()}
 function onMsg(m){
- if(m.t==='hello'){cfg={...m.cfg,sound:cfg.sound};document.body.classList.add('guest');renderSetup()}
- else if(m.t==='start'){cfg={...m.cfg,sound:cfg.sound};if(m.mode==='duel')startDuel(true);else startTurns(m.order,true)}
- else if(m.t==='quit'){if(G){clearInterval(G.tick);G=null}show('setup');netStatus()}
+ if(!m||typeof m!=='object')return;
+ if(m.t==='hello')onHello(m);
+ else if(m.t==='cfg'){cfg=Object.assign(cfg,m.cfg);ls.set('kd-cfg',shared());if($('#setup').classList.contains('on'))renderSetup()}
+ else if(m.t==='av'){if(m.d===''||okImg(m.d)){setAv(m.i?1:0,m.d);if($('#setup').classList.contains('on'))renderSetup()}}
+ else if(m.t==='start'){cfg=Object.assign(cfg,m.cfg);if(m.mode==='duel')startDuel(true);else startTurns(m.order,true)}
+ else if(m.t==='quit'){if(G){clearInterval(G.tick);G=null}show('setup');renderSetup()}
  else if(!G||!G.net)return;
  else if(m.t==='prog'){G.st[m.p]=m.st;lane(m.p)}
  else if(m.t==='end'){if(!G.over){G.over=true;G.st[m.p]=m.st;lane(m.p);setTimeout(()=>result(m.p),900)}}
  else if(m.t==='view'){if(!$('#turn').classList.contains('on')){show('turn');clearInterval(G.tick);G.tick=setInterval(watchLine,500)}G.watching=true;applyView(m.v)}
  else if(m.t==='tdone'){G.st[m.i]=m.st;G.watching=false;advance()}}
-$('#nhost').onclick=netHost;$('#njoin').onclick=netJoin;
+$('#nhost').onclick=()=>netHost();$('#njoin').onclick=netJoin;
 $('#ncode').addEventListener('keydown',e=>{if(e.key==='Enter')netJoin()});
+
+/* invites through ntfy.sh: each phone listens on its own topic */
+function invite(){
+ const o=1-loc.me;
+ netHost(code=>{
+  fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:topic(o),title:'Korrutusduell',message:`${nm(loc.me)} kutsub sind mängima! Kood ${code}`,click:`korrutusduell://join/${code}`,tags:['game_die'],priority:4})})
+  .then(r=>{if(!r.ok)throw 0;nstat(`Kutse saadetud! Ootame, kuni ${esc(nm(o))} kutse avab.<br>Kood: <span class="code">${code}</span>`)})
+  .catch(()=>nstat(`Kutset ei õnnestunud saata. Ütle ${esc(nm(o))}-le kood: <span class="code">${code}</span>`))})}
+window.kdJoin=code=>{if(!/^\d{4}$/.test(code)||online())return;if(G){clearInterval(G.tick);G=null}show('setup');$('#ncode').value=code;netJoin()};
 
 /* game state */
 let G=null;
 const newStat=()=>({score:0,ok:0,tot:0,time:0,miss:[]});
 function start(m){
  cfg.players.forEach(p=>{if(!p.tables.length)p.tables=[...T10];if(!p.ops.length)p.ops=['x']});save();
- const net=online()&&N.role==='host'&&(m==='duel'||m==='turn');
- if(m==='duel'){if(net)send({t:'start',mode:m,cfg});startDuel(net)}
- else if(m==='turn'){const order=Array.from({length:cfg.rounds*2},(_,i)=>i%2);if(net)send({t:'start',mode:m,cfg,order});startTurns(order,net)}
+ const net=online()&&(m==='duel'||m==='turn');
+ if(m==='duel'){if(net)send({t:'start',mode:m,cfg:shared()});startDuel(net)}
+ else if(m==='turn'){const order=Array.from({length:cfg.rounds*2},(_,i)=>i%2);if(net)send({t:'start',mode:m,cfg:shared(),order});startTurns(order,net)}
  else{G={mode:'solo',order:[+m[4]],step:0,st:[newStat(),newStat()]};nextTurn()}}
 function startTurns(order,net){G={mode:'turn',order,step:0,st:[newStat(),newStat()],net};nextTurn()}
 
@@ -283,11 +355,11 @@ function startTurns(order,net){G={mode:'turn',order,step:0,st:[newStat(),newStat
 const mine=i=>!G.net||i===me();
 function startDuel(net){
  G={mode:'duel',st:[newStat(),newStat()],q:[null,null],lock:[0,0],over:false,net};
- $('#track').innerHTML=[0,1].map(i=>`<div class="lane"><span class="nm">${esc(cfg.players[i].name)} · <b id="gs${i}">0</b>/${cfg.players[i].goal}</span><div class="tok" id="tok${i}" style="left:25px">${av(i)}</div><svg class="flag" style="color:var(--p${i+1})"><use href="#fl"/></svg></div>`).join('');
- $('#pans').innerHTML=[0,1].filter(mine).map(i=>`<div class="card pan p${i+1}" id="pan${i}"><h3>${esc(cfg.players[i].name)}</h3><div class="q" id="dq${i}"></div><div class="ans" id="da${i}"></div><div class="msg" id="dm${i}"></div></div>`).join('');
+ $('#track').innerHTML=[0,1].map(i=>`<div class="lane"><span class="nm">${esc(nm(i))} · <b id="gs${i}">0</b>/${cfg.players[i].goal}</span><div class="tok" id="tok${i}" style="left:27px">${av(i)}</div><svg class="flag" style="color:var(--p${i+1})"><use href="#fl"/></svg></div>`).join('');
+ $('#pans').innerHTML=[0,1].filter(mine).map(i=>`<div class="card pan p${i+1}" id="pan${i}"><h3>${esc(nm(i))}</h3><div class="q" id="dq${i}"></div><div class="ans" id="da${i}"></div><div class="msg" id="dm${i}"></div></div>`).join('');
  $('#pans').style.gridTemplateColumns=net?'1fr':'';
  show('duel');[0,1].filter(mine).forEach(dNext)}
-function lane(i){const s=G.st[i];$('#gs'+i).textContent=s.score;$('#tok'+i).style.left=`calc(25px + (100% - 50px) * ${Math.min(1,s.score/cfg.players[i].goal)})`}
+function lane(i){const s=G.st[i];$('#gs'+i).textContent=s.score;$('#tok'+i).style.left=`calc(27px + (100% - 54px) * ${Math.min(1,s.score/cfg.players[i].goal)})`}
 const KEYS=[['q','w','a','s'],['o','p','k','l']];
 function dNext(i){
  const q=G.q[i]=makeQ(cfg.players[i],G.q[i]&&G.q[i].key);q.ch=choices(q);
@@ -309,12 +381,12 @@ $('#pans').addEventListener('click',e=>{const b=e.target.closest('button[data-v]
 
 /* turns */
 function nextTurn(){
- const i=G.order[G.step],o=1-i,p=cfg.players[i];
+ const i=G.order[G.step],o=1-i;
  if(G.mode==='solo'){beginTurn();return}
- const lead=G.step?`Seis: ${esc(cfg.players[0].name)} ${G.st[0].ok} · ${esc(cfg.players[1].name)} ${G.st[1].ok}`:'Kordamööda mäng algab!';
+ const lead=G.step?`Seis: ${esc(nm(0))} ${G.st[0].ok} · ${esc(nm(1))} ${G.st[1].ok}`:'Kordamööda mäng algab!';
  const round=`Käik ${Math.floor(G.step/2)+1}/${cfg.rounds}.`;
- if(G.net&&i!==me())$('#handc').innerHTML=`<div class="p${i+1}">${av(i,'big')}<p class="note">${lead}</p><h2>Nüüd lahendab ${esc(p.name)}</h2><p>Sina vaatad. Kui ${esc(p.name)} alustab, näed siin tema ekraani. ${round}</p></div>`;
- else $('#handc').innerHTML=`<div class="p${i+1}">${av(i,'big')}<p class="note">${lead}</p><h2>${G.net?'Sinu kord, '+esc(p.name)+'!':'Nüüd lahendab '+esc(p.name)}</h2><p>${esc(cfg.players[o].name)} vaatab ja ei ütle ette. ${round}</p><button class="big-btn" id="go">Olen valmis</button></div>`;
+ if(G.net&&i!==me())$('#handc').innerHTML=`<div class="p${i+1}">${av(i,'big')}<p class="note">${lead}</p><h2>Nüüd lahendab ${esc(nm(i))}</h2><p>Sina vaatad. Kui ${esc(nm(i))} alustab, näed siin tema ekraani. ${round}</p></div>`;
+ else $('#handc').innerHTML=`<div class="p${i+1}">${av(i,'big')}<p class="note">${lead}</p><h2>${G.net?'Sinu kord, '+esc(nm(i))+'!':'Nüüd lahendab '+esc(nm(i))}</h2><p>${esc(nm(o))} vaatab ja ei ütle ette. ${round}</p><button class="big-btn" id="go">Olen valmis</button></div>`;
  show('hand');const go=$('#go');if(go){go.focus();go.onclick=beginTurn}}
 function beginTurn(){
  const i=G.order[G.step];
@@ -328,12 +400,12 @@ function applyView(v){
  G.v=v;G.vbase=Date.now()-v.el;
  $('#tp').className='card tp p'+(v.i+1)+(G.watching?' watching':'')+(v.mc==='msg bad'?' shake':'');
  $('#who').className='who p'+(v.i+1);
- $('#who').innerHTML=av(v.i)+`<span style="color:var(--pc)">${esc(cfg.players[v.i].name)} lahendab</span>`;
+ $('#who').innerHTML=av(v.i)+`<span style="color:var(--pc)">${esc(nm(v.i))} lahendab</span>`;
  $('#tq').textContent=v.q;$('#tin').textContent=v.inp;
  $('#tmsg').textContent=v.msg;$('#tmsg').className=v.mc;
  $('#dots').innerHTML=Array.from({length:cfg.q},(_,k)=>`<i class="${k<v.n?(v.res[k]?'ok':'bad'):k===v.n?'cur':''}"></i>`).join('');watchLine()}
 function watchLine(){if(!G||!G.v)return;const v=G.v,sec=Math.floor((Date.now()-G.vbase)/1000);
- const who=G.mode!=='turn'?'':G.watching?'Sina vaatad · ':cfg.players[1-v.i].name+' vaatab · ';
+ const who=G.mode!=='turn'?'':G.watching?'Sina vaatad · ':nm(1-v.i)+' vaatab · ';
  $('#watch').textContent=who+`Aeg ${sec} s · Õigeid ${v.res.filter(Boolean).length}`}
 function tNext(){
  const c=G.cur;c.q=makeQ(cfg.players[c.i],c.q&&c.q.key);c.inp='';c.msg='';c.mc='msg';paint()}
@@ -362,23 +434,26 @@ function advance(){
 
 /* results */
 function result(winner){
- clearInterval(G&&G.tick);const st=G.st,P=cfg.players;
+ clearInterval(G&&G.tick);const st=G.st;
  const who=G.mode==='solo'?[G.order[0]]:[0,1];
  let head;
- if(G.mode==='duel')head=`${esc(P[winner].name)} jõudis esimesena lipuni!`;
+ if(G.mode==='duel')head=`${esc(nm(winner))} jõudis esimesena lipuni!`;
  else if(G.mode==='solo'){const s=st[who[0]];head=`${s.ok}/${s.tot} õiget – ${s.ok===s.tot?'täiuslik!':s.ok>=s.tot*.8?'väga tubli!':'harjutame veel!'}`}
  else{const d=st[0].ok-st[1].ok||(st[1].time-st[0].time);winner=d>0?0:d<0?1:null;
-  head=winner===null?'Viik! Mõlemad olid sama tublid.':`${esc(P[winner].name)} võitis!`;
+  head=winner===null?'Viik! Mõlemad olid sama tublid.':`${esc(nm(winner))} võitis!`;
   if(winner!==null&&st[0].ok===st[1].ok)head+=' (kiirem aeg)'}
- $('#resc').innerHTML=`<div class="center ${winner!=null?'p'+(winner+1):''}">${winner!=null?av(winner,'big'):''}<h2>${head}</h2></div>
+ const party=G.mode!=='solo'&&winner===1;
+ if(party)head=G.net&&me()!==1?`Hurraa! ${esc(nm(1))} võitis!`:`Hurraa, ${esc(nm(1))}! Sina võitsid!`;
+ $('#resc').innerHTML=`<div class="center ${winner!=null?'p'+(winner+1):''} ${party?'party':''}">${winner!=null?av(winner,'big'):''}<h2>${head}</h2></div>
  <div class="grid2">${who.map(i=>{const s=st[i];const mm=[...new Set(s.miss)];
-  return `<div class="card res p${i+1}"><div class="ph">${av(i)}<h3 style="margin:0;font-size:24px">${esc(P[i].name)}</h3></div>
+  return `<div class="card res p${i+1}"><div class="ph">${av(i)}<h3 style="margin:0;font-size:24px">${esc(nm(i))}</h3></div>
   <div class="num">${s.ok}<span style="font-size:20px;color:var(--soft)"> / ${s.tot} õiget</span></div>
   ${G.mode!=='duel'?`<div class="sc">Aeg kokku ${Math.round(s.time/1000)} s</div>`:''}
   <div class="lbl">${mm.length?'Neid tasub veel harjutada:':'Ühtegi viga ei olnud!'}</div><div class="miss">${mm.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`}).join('')}</div>
- <div class="center">${G.net&&N.role==='guest'?`<p>Uue mängu saab alustada ${esc(P[0].name)}.</p>`:'<button class="big-btn" id="again" style="--pc:var(--ink);color:var(--bg)">Mängi uuesti</button>'}</div>`;
+ <div class="center"><button class="big-btn" id="again" style="--pc:var(--ink);color:var(--bg)">Mängi uuesti</button></div>`;
  const m=G.mode,o=G.order;show('result');
- const ag=$('#again');if(ag)ag.onclick=()=>start(m==='duel'?'duel':m==='turn'?'turn':'solo'+o[0])}
+ if(party){confetti();fanfare()}
+ $('#again').onclick=()=>start(m==='duel'?'duel':m==='turn'?'turn':'solo'+o[0])}
 
 /* keyboard */
 document.addEventListener('keydown',e=>{
@@ -389,6 +464,7 @@ document.addEventListener('keydown',e=>{
   if(/^[0-9]$/.test(e.key))tKey(e.key);
   else if(e.key==='Backspace'){e.preventDefault();tKey('⌫')}
   else if(e.key==='Enter'){e.preventDefault();tKey('OK')}}});
+N.slot=loc.me;
 renderSetup();
 }
 </script>

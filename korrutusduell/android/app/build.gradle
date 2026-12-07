@@ -10,8 +10,8 @@ android {
         applicationId 'ee.korrutusduell.app'
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
         // The app loads the game from here and keeps the bundled copy for offline use.
         buildConfigField 'String', 'GAME_URL', '"https://jaanmihkel-est.github.io/mangud/korrutusduell/"'
     }
