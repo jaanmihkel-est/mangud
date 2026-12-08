@@ -314,6 +314,7 @@ function bind(c){N.conn=c;
 function netStatus(){if(online())nstat(`Ühendatud! Sina oled <b>${esc(nm(me()))}</b>, teises telefonis on ${esc(nm(1-me()))}.`)}
 function onHello(m){
  if(N.role==='guest'){N.slot=1-m.me;send(hello())}
+ loc.me=N.slot; /* remember who this phone is, so invites go to the right topic */
  if(m.me===0){cfg=Object.assign(cfg,m.cfg);ls.set('kd-cfg',shared());if(/^[a-z0-9]{12}$/.test(m.fam))loc.fam=m.fam}
  if(Array.isArray(m.av))m.av.forEach((d,i)=>{if(okImg(d)&&(i===m.me||!AV[i]))setAv(i,d)});
  loc.paired=true;saveLoc();renderSetup()}
@@ -337,7 +338,7 @@ function invite(){
  const o=1-loc.me;
  netHost(code=>{
   fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:topic(o),title:'Korrutusduell',message:`${nm(loc.me)} kutsub sind mängima! Kood ${code}`,click:`korrutusduell://join/${code}`,tags:['game_die'],priority:4})})
-  .then(r=>{if(!r.ok)throw 0;nstat(`Kutse saadetud! Ootame, kuni ${esc(nm(o))} kutse avab.<br>Kood: <span class="code">${code}</span>`)})
+  .then(r=>{if(!r.ok)throw 0;nstat(`Kutse saadetud! Ootame, kuni ${esc(nm(o))} kutse avab.<br>Kood: <span class="code">${code}</span><br><span class="note">Teema: ${topic(o)}</span>`)})
   .catch(()=>nstat(`Kutset ei õnnestunud saata. Ütle ${esc(nm(o))}-le kood: <span class="code">${code}</span>`))})}
 window.kdJoin=code=>{if(!/^\d{4}$/.test(code)||online())return;if(G){clearInterval(G.tick);G=null}show('setup');$('#ncode').value=code;netJoin()};
 
